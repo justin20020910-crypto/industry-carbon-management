@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="產業別碳足跡管理系統：活動數據、排放係數、碳排計算與報表管理">
+<title>產業別碳足跡管理系統</title>
+<style>
+:root{--bg:#f3f6f8;--panel:#fff;--ink:#172b3a;--muted:#657786;--line:#e3eaf0;--green:#16856b;--green2:#e6f5ef;--nav:#102b3a;--blue:#2476a5;--amber:#fff5df;--red:#b94a48}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Noto Sans TC",sans-serif}
+header{background:linear-gradient(120deg,#102b3a,#176a63);color:white;padding:22px max(22px,calc((100% - 1200px)/2));display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:22px;margin:0}header p{margin:4px 0 0;color:#c9e4dc;font-size:13px}.tag{border:1px solid #6da99b;border-radius:20px;padding:6px 11px;font-size:12px}
+.wrap{max-width:1200px;margin:22px auto;padding:0 18px}.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.toolbar label{font-weight:650}.toolbar select,.toolbar input,select,input,textarea{font:inherit;border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:white;color:var(--ink)}
+.toolbar select{min-width:210px}.tabs{display:flex;gap:7px;overflow:auto;margin:0 0 18px;padding-bottom:4px}.tab{border:1px solid var(--line);background:white;color:var(--muted);border-radius:9px;padding:10px 14px;white-space:nowrap;cursor:pointer}.tab.active{background:var(--nav);color:white;border-color:var(--nav)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:19px;margin-bottom:16px;box-shadow:0 3px 14px #1d394508}.panel h2{font-size:17px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.metric{background:#f8fbfa;border:1px solid var(--line);padding:15px;border-radius:12px}.metric small{color:var(--muted)}.metric strong{display:block;font-size:25px;margin-top:5px}.metric em{font-style:normal;color:var(--green);font-size:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.field{display:flex;flex-direction:column;gap:5px;min-width:150px;flex:1}.field label{font-size:13px;color:var(--muted)}button{border:0;border-radius:9px;background:var(--green);color:white;padding:10px 14px;font:inherit;cursor:pointer}button.secondary{background:#edf3f5;color:var(--ink);border:1px solid var(--line)}button.danger{background:#fff0ef;color:var(--red);border:1px solid #f2d5d3}button:disabled{opacity:.5;cursor:not-allowed}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:650;background:#f8fafb}td.num{text-align:right;font-variant-numeric:tabular-nums}.table-wrap{overflow:auto}
+.note{background:var(--green2);border-left:4px solid var(--green);padding:12px 14px;border-radius:7px;font-size:13px;margin:12px 0}.warn{background:var(--amber);border-left-color:#d39a28}.muted{color:var(--muted)}.hidden{display:none!important}.pill{display:inline-block;background:#edf5f2;color:#16765f;padding:3px 8px;border-radius:20px;font-size:12px}.chart{height:190px;display:flex;align-items:end;gap:12px;padding:18px 12px 25px;border-bottom:1px solid var(--line)}.barbox{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:end}.bar{width:min(48px,75%);background:linear-gradient(#4eb59a,#16856b);border-radius:7px 7px 0 0;min-height:2px}.barbox small{font-size:11px;color:var(--muted)}.barbox b{font-size:11px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}header{padding:18px}.wrap{margin:14px auto;padding:0 12px}.panel{padding:14px}.metric strong{font-size:21px}}
+@media(max-width:420px){.grid{grid-template-columns:1fr 1fr}.toolbar select{width:100%}}
+</style>
+</head>
+<body>
+<header><div><h1>產業別碳足跡管理系統</h1><p>Carbon Footprint Management · 活動數據、排放係數與碳排分析</p></div><span class="tag">LOCAL DEMO · 資料儲存於本機</span></header>
+<main class="wrap">
+<div class="toolbar"><label for="industry">產業篩選</label><select id="industry"><option>全部產業</option><option>製造業</option><option>食品及飲料業</option><option>電子資訊業</option><option>化學工業</option><option>紡織業</option><option>運輸業</option><option>營建業</option><option>服務業</option><option>農業</option><option>其他產業</option></select><span class="muted" id="scopeText">目前檢視全部產業資料</span></div>
+<nav class="tabs" aria-label="主要功能">
+<button class="tab active" data-tab="dashboard">儀表板</button><button class="tab" data-tab="factors">係數資料庫</button><button class="tab" data-tab="calculator">排放計算</button><button class="tab" data-tab="records">活動紀錄</button><button class="tab" data-tab="analysis">統計分析</button><button class="tab" data-tab="data">資料匯入／匯出</button>
+</nav>
+<section id="dashboard" class="view">
+<div class="grid">
+<div class="metric"><small>總排放量（kg CO₂e）</small><strong id="total">0</strong><em>依目前產業篩選</em></div>
+<div class="metric"><small>活動紀錄筆數</small><strong id="count">0</strong><em>已儲存紀錄</em></div>
+<div class="metric"><small>使用中排放係數</small><strong id="factorCount">6</strong><em>示範資料</em></div>
+<div class="metric"><small>涵蓋產業</small><strong id="industryCount">10</strong><em>分類選項</em></div>
+</div>
+<div class="panel" style="margin-top:16px"><h2>排放量概覽</h2><div id="dashChart" class="chart"></div><p class="muted" id="dashEmpty">尚無活動紀錄，請至「排放計算」新增資料。</p></div>
+<div class="note">本系統為前端展示原型。排放係數目前為示範數值，請勿作為正式盤查或查證依據。</div>
+</section>
+<section id="factors" class="view hidden"><div class="panel"><h2>排放係數資料庫</h2><p class="muted">可新增、編輯或刪除係數。示範係數僅供功能測試。</p><div class="row"><div class="field"><label>係數名稱</label><input id="fName" placeholder="例如：外購電力"></div><div class="field"><label>產業別</label><select id="fIndustry"></select></div><div class="field"><label>單位</label><input id="fUnit" placeholder="例如：kWh"></div><div class="field"><label>排放係數（kg CO₂e／單位）</label><input id="fValue" type="number" min="0" step="any" placeholder="0.495"></div><button id="addFactor">新增係數</button></div></div><div class="panel table-wrap"><table><thead><tr><th>名稱</th><th>產業</th><th>活動單位</th><th>係數</th><th>操作</th></tr></thead><tbody id="factorRows"></tbody></table></div></section>
+<section id="calculator" class="view hidden"><div class="panel"><h2>新增排放計算</h2><div class="row"><div class="field"><label>活動名稱</label><input id="activity" placeholder="例如：辦公室用電"></div><div class="field"><label>產業別</label><select id="cIndustry"></select></div><div class="field"><label>排放係數</label><select id="cFactor"></select></div><div class="field"><label>活動數量</label><input id="quantity" type="number" min="0" step="any" placeholder="1000"></div><div class="field"><label>活動單位</label><input id="unit" placeholder="kWh"></div><button id="calculate">計算並儲存</button></div><div class="note">計算公式：排放量（kg CO₂e）＝活動數量 × 排放係數。請確認活動數量與係數單位一致。</div><p id="calcResult" class="muted">填寫資料後即可計算。</p></div></section>
+<section id="records" class="view hidden"><div class="panel"><h2>活動紀錄</h2><div class="row"><button class="secondary" id="exportCsv">匯出 CSV</button><button class="secondary" id="print">列印／另存 PDF</button><button class="danger" id="clearRecords">清除目前篩選紀錄</button></div></div><div class="panel table-wrap"><table><thead><tr><th>日期</th><th>活動</th><th>產業</th><th>活動量</th><th>係數</th><th>排放量（kg CO₂e）</th><th>操作</th></tr></thead><tbody id="recordRows"></tbody></table></div></section>
+<section id="analysis" class="view hidden"><div class="panel"><h2>產業排放統計</h2><div id="analysisChart" class="chart"></div><div class="table-wrap"><table><thead><tr><th>產業</th><th>排放量（kg CO₂e）</th><th>占比</th></tr></thead><tbody id="analysisRows"></tbody></table></div></div></section>
+<section id="data" class="view hidden"><div class="panel"><h2>資料匯入與匯出</h2><p>可匯入本系統格式的 JSON 備份，或下載目前資料。資料儲存在此瀏覽器的 localStorage。</p><div class="row"><button id="exportJson">下載 JSON 備份</button><label class="secondary" style="padding:10px 14px;border-radius:9px;cursor:pointer">匯入 JSON <input id="importJson" type="file" accept=".json,application/json" hidden></label></div><div class="note warn"><b>環境部資料 API：</b>此版本尚未直接連線環境部 CFP_P_02 API。若要正式串接，請由安全的後端代理 API Key，勿將金鑰寫入公開前端程式碼。資料分類可參考 Name、DepartmentName、Scope3_iso、Scope3_ghg 等欄位，但依欄位關鍵字推估產業不等於官方分類。</div><p class="muted">資料來源規劃：環境部產品碳足跡資訊網／CFP_P_02。請於正式使用前核對官方資料、版本、地區及單位。</p></div></section>
+</main><footer>產業別碳足跡管理系統 · 示範版本 · 請以正式盤查規範及官方係數為準</footer>
+<script>
+const industries=["製造業","食品及飲料業","電子資訊業","化學工業","紡織業","運輸業","營建業","服務業","農業","其他產業"];
+const defaults=[
+{id:1,name:"外購電力（示範）",industry:"服務業",unit:"kWh",value:.495},
+{id:2,name:"汽油燃燒（示範）",industry:"運輸業",unit:"L",value:2.263},
+{id:3,name:"柴油燃燒（示範）",industry:"運輸業",unit:"L",value:2.606},
+{id:4,name:"天然氣燃燒（示範）",industry:"製造業",unit:"m³",value:1.879},
+{id:5,name:"自來水（示範）",industry:"服務業",unit:"m³",value:.20},
+{id:6,name:"紙張使用（示範）",industry:"其他產業",unit:"kg",value:1.30}
+];
+let factors=JSON.parse(localStorage.getItem("cf_factors")||"null")||defaults;
+let records=JSON.parse(localStorage.getItem("cf_records")||"[]");
+const $=id=>document.getElementById(id), fmt=n=>Number(n||0).toLocaleString("zh-TW",{maximumFractionDigits:3});
+function save(){localStorage.setItem("cf_factors",JSON.stringify(factors));localStorage.setItem("cf_records",JSON.stringify(records))}
+function selected(){return $("industry").value}
+function filtered(){return records.filter(r=>selected()==="全部產業"||r.industry===selected())}
+function fillSelect(id,includeAll=false){$(id).innerHTML=(includeAll?'<option>全部產業</option>':"")+industries.map(x=>'<option>'+x+'</option>').join("")}
+["fIndustry","cIndustry"].forEach(id=>fillSelect(id));fillSelect("industry",true);
+function renderFactors(){$("factorRows").innerHTML=factors.map(f=>'<tr><td>'+esc(f.name)+'</td><td>'+esc(f.industry)+'</td><td>'+esc(f.unit)+'</td><td class="num">'+fmt(f.value)+'</td><td><button class="danger" onclick="delFactor('+f.id+')">刪除</button></td></tr>').join("")||'<tr><td colspan="5">尚無係數</td></tr>';$("cFactor").innerHTML=factors.map(f=>'<option value="'+f.id+'">'+esc(f.name)+'（'+esc(f.unit)+'）</option>').join("")}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function bars(el,items){const max=Math.max(1,...items.map(x=>x.value));$(el).innerHTML=items.map(x=>'<div class="barbox"><b>'+fmt(x.value)+'</b><div class="bar" style="height:'+Math.max(2,x.value/max*72)+'%"></div><small>'+esc(x.name)+'</small></div>').join("")||'<span class="muted">目前沒有可呈現的資料</span>'}
+function render(){const data=filtered(),sum=data.reduce((a,r)=>a+r.emission,0);$("total").textContent=fmt(sum);$("count").textContent=data.length;$("factorCount").textContent=factors.length;$("scopeText").textContent="目前檢視"+selected()+"資料";$("recordRows").innerHTML=data.map(r=>'<tr><td>'+r.date+'</td><td>'+esc(r.activity)+'</td><td>'+esc(r.industry)+'</td><td class="num">'+fmt(r.quantity)+' '+esc(r.unit)+'</td><td class="num">'+fmt(r.factor)+'</td><td class="num">'+fmt(r.emission)+'</td><td><button class="danger" onclick="delRecord('+r.id+')">刪除</button></td></tr>').join("")||'<tr><td colspan="7">尚無紀錄</td></tr>';$("dashEmpty").classList.toggle("hidden",data.length>0);bars("dashChart",industries.map(i=>({name:i.replace("業",""),value:data.filter(r=>r.industry===i).reduce((a,r)=>a+r.emission,0)})).filter(x=>x.value>0));const by=industries.map(i=>({name:i,value:records.filter(r=>r.industry===i).reduce((a,r)=>a+r.emission,0)}));bars("analysisChart",by.filter(x=>x.value>0));$("analysisRows").innerHTML=by.filter(x=>x.value>0).map(x=>'<tr><td>'+x.name+'</td><td class="num">'+fmt(x.value)+'</td><td class="num">'+(sum?fmt(x.value/records.reduce((a,r)=>a+r.emission,0)*100)+"%":"—")+'</td></tr>').join("")||'<tr><td colspan="3">尚無統計資料</td></tr>';renderFactors()}
+function delFactor(id){factors=factors.filter(f=>f.id!==id);save();render()}function delRecord(id){records=records.filter(r=>r.id!==id);save();render()}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("hidden",x.id!==b.dataset.tab))}));
+$("industry").addEventListener("change",render);
+$("addFactor").onclick=()=>{let name=$("fName").value.trim(),unit=$("fUnit").value.trim(),value=Number($("fValue").value);if(!name||!unit||!Number.isFinite(value)||value<0)return alert("請完整填寫係數名稱、單位與非負數值");factors.push({id:Date.now(),name,industry:$("fIndustry").value,unit,value});save();render();$("fName").value=$("fUnit").value=$("fValue").value=""};
+$("calculate").onclick=()=>{let f=factors.find(x=>x.id===Number($("cFactor").value)),q=Number($("quantity").value),activity=$("activity").value.trim(),unit=$("unit").value.trim();if(!f||!activity||!unit||!Number.isFinite(q)||q<0)return alert("請確認活動名稱、數量及單位皆已正確填寫");if(unit!==f.unit&&!confirm("活動單位（"+unit+"）與係數單位（"+f.unit+"）不同，仍要繼續計算嗎？"))return;let emission=q*f.value;records.push({id:Date.now(),date:new Date().toISOString().slice(0,10),activity,industry:$("cIndustry").value,quantity:q,unit,factor:f.value,factorName:f.name,emission});save();render();$("calcResult").textContent="計算完成："+fmt(q)+" × "+fmt(f.value)+" = "+fmt(emission)+" kg CO₂e";$("activity").value=$("quantity").value=$("unit").value=""};
+function download(name,content,type){let a=document.createElement("a"),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+$("exportJson").onclick=()=>download("carbon-footprint-backup.json",JSON.stringify({factors,records,exportedAt:new Date().toISOString()},null,2),"application/json");
+$("exportCsv").onclick=()=>{let rows=[["日期","活動","產業","活動數量","單位","排放係數","排放量kgCO2e"],...filtered().map(r=>[r.date,r.activity,r.industry,r.quantity,r.unit,r.factor,r.emission])];download("carbon-records.csv","\ufeff"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n"),"text/csv;charset=utf-8")};
+$("print").onclick=()=>window.print();
+$("clearRecords").onclick=()=>{if(confirm("確定清除目前產業篩選下的所有紀錄？")){let ids=new Set(filtered().map(r=>r.id));records=records.filter(r=>!ids.has(r.id));save();render()}};
+$("importJson").onchange=async e=>{try{let obj=JSON.parse(await e.target.files[0].text());if(!Array.isArray(obj.records)||!Array.isArray(obj.factors))throw Error();if(confirm("匯入將取代目前係數與活動紀錄，是否繼續？")){factors=obj.factors;records=obj.records;save();render();alert("匯入完成")}}catch(err){alert("檔案格式錯誤，請選擇本系統匯出的 JSON")};e.target.value=""};
+render();
+</script></body></html>
